@@ -1,6 +1,7 @@
 import { Type } from 'class-transformer';
 import { IsString, IsOptional, IsBoolean, IsEnum } from 'class-validator';
-import { Priority, TodoCore } from 'src/shared/types';
+import { Priority } from 'src/shared/monorepo/todo';
+import { TodoCore } from 'src/shared/monorepo/todo';
 
 export class CreateTodoDto implements Partial<TodoCore> {
   @IsString()

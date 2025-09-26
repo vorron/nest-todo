@@ -1,5 +1,3 @@
-import { User } from '../database/models';
-
 export interface UserWithoutPassword {
   id: string;
   email: string;
@@ -14,20 +12,4 @@ export interface JwtPayload {
   username: string;
   iat?: number;
   exp?: number;
-}
-
-export interface TodoCore {
-  title: string;
-  description: string;
-  isCompleted: boolean;
-  priority: Priority;
-  dueDate: Date;
-  userId: string;
-  user: User;
-}
-
-export enum Priority {
-  LOW = 'low',
-  MEDIUM = 'medium',
-  HIGH = 'high',
 }

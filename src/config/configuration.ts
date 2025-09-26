@@ -1,75 +1,47 @@
-import { DatabaseConfig } from '../shared/database/database-config.interface';
+import { plainToInstance } from 'class-transformer';
+import { validateSync, IsNumber, IsEnum, IsString, IsBoolean } from 'class-validator';
 
-export interface AppConfig {
-  port: number;
-  nodeEnv: 'production' | 'development';
-  jwtSecret: string;
-  database: DatabaseConfig;
+export class AppConfig {
+  @IsNumber()
+  port: number = parseInt(process.env.PORT ?? '3000', 10);
+
+  @IsEnum(['development', 'production'])
+  nodeEnv: 'development' | 'production' = process.env.NODE_ENV === 'production' ? 'production' : 'development';
+
+  @IsString()
+  jwtSecret: string = process.env.JWT_SECRET || 'default-secret';
 }
 
-export default (): AppConfig => ({
-  port: parseInt(process.env.PORT ?? '3000', 10),
-  nodeEnv: process.env.NODE_ENV === 'production' ? 'production' : 'development',
-  jwtSecret: process.env.JWT_SECRET || 'your-secret-key',
+export class DatabaseConfig {
+  @IsEnum(['sqlite', 'postgres', 'mysql'])
+  dialect: 'sqlite' | 'postgres' | 'mysql' = 'sqlite';
 
-  database: {
-    dialect: 'sqlite',
-    storage: process.env.DATABASE_STORAGE || './database.sqlite',
-    synchronize: process.env.NODE_ENV !== 'production',
-    autoLoadModels: true,
-    logging: process.env.NODE_ENV === 'development' ? console.log : false,
-  },
-});
+  @IsString()
+  storage: string = process.env.DATABASE_STORAGE || './database.sqlite';
 
+  @IsBoolean()
+  synchronize: boolean = process.env.NODE_ENV !== 'production';
 
-import { z } from 'zod';
+  @IsBoolean()
+  autoLoadModels: boolean = true;
 
-// Схема валидации
-const configSchema = z.object({
-  port: z.coerce.number().min(1).max(65535).default(3000),
-  nodeEnv: z.enum(['development', 'production', 'test']).default('development'),
-  jwtSecret: z.string().min(32).default('your-secret-key-change-in-production'),
-  database: z.object({
-    dialect: z.enum(['sqlite', 'postgres', 'mysql']).default('sqlite'),
-    storage: z.string().optional(),
-    host: z.string().optional(),
-    port: z.coerce.number().optional(),
-    username: z.string().optional(),
-    password: z.string().optional(),
-    database: z.string().optional(),
-    synchronize: z.boolean().default(false),
-    autoLoadModels: z.boolean().default(true),
-    logging: z.union([z.boolean(), z.function()]).default(false),
-  }),
-});
+  @IsBoolean()
+  logging: boolean = process.env.NODE_ENV === 'development';
+}
 
-// Тип для использования в приложении
-export type AppConfig = z.infer<typeof configSchema>;
+// Валидация
+function validateConfig<T extends object>(config: T, classType: new () => T): T {
+  const instance = plainToInstance(classType, config);
+  const errors = validateSync(instance);
 
-// Фабрика конфига с валидацией
-export default (): AppConfig => {
-  const result = configSchema.safeParse({
-    port: process.env.PORT,
-    nodeEnv: process.env.NODE_ENV,
-    jwtSecret: process.env.JWT_SECRET,
-    database: {
-      dialect: process.env.DATABASE_TYPE,
-      storage: process.env.DATABASE_STORAGE,
-      host: process.env.DATABASE_HOST,
-      port: process.env.DATABASE_PORT,
-      username: process.env.DATABASE_USERNAME,
-      password: process.env.DATABASE_PASSWORD,
-      database: process.env.DATABASE_NAME,
-      synchronize: process.env.DATABASE_SYNCHRONIZE,
-      autoLoadModels: process.env.DATABASE_AUTO_LOAD_MODELS,
-      logging: process.env.DATABASE_LOGGING,
-    },
-  });
+  if (errors.length > 0) {
+    const errorMessages = errors.map((error) => Object.values(error.constraints || {}).join(', ')).join('; ');
 
-  if (!result.success) {
-    console.error('❌ Invalid configuration:', result.error.format());
-    throw new Error('Configuration validation failed');
+    throw new Error(`Config validation failed: ${errorMessages}`);
   }
 
-  return result.data;
-};
+  return instance;
+}
+
+export const appConfig = validateConfig(new AppConfig(), AppConfig);
+export const databaseConfig = validateConfig(new DatabaseConfig(), DatabaseConfig);

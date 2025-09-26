@@ -1,4 +1,3 @@
-// interfaces/user.interface.ts
 export interface JwtUser {
   userId: string;
   username?: string;

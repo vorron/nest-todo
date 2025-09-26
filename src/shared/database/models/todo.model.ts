@@ -7,7 +7,7 @@ import {
 } from 'sequelize-typescript';
 import { BaseModel } from './base.model';
 import { User } from './user.model';
-import { Priority, TodoCore } from 'src/shared/types';
+import { Priority, TodoCore } from 'src/shared/monorepo/todo';
 
 @Table({ tableName: 'todos' })
 export class Todo extends BaseModel implements TodoCore {
