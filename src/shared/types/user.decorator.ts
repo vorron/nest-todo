@@ -12,9 +12,7 @@ export const User = createParamDecorator(
     const request = ctx.switchToHttp().getRequest<Request>();
 
     if (!request.user) {
-      throw new Error(
-        'User not found in request. Make sure JwtAuthGuard is applied.',
-      );
+      throw new Error('User not found in request. Make sure JwtAuthGuard is applied.');
     }
 
     if (!isJwtUser(request.user)) {

@@ -35,11 +35,7 @@ export class TodoService {
     return todo;
   }
 
-  async update(
-    id: string,
-    updateTodoDto: UpdateTodoDto,
-    userId: string,
-  ): Promise<Todo> {
+  async update(id: string, updateTodoDto: UpdateTodoDto, userId: string): Promise<Todo> {
     const todo = await this.findOne(id, userId); // Проверяем принадлежность и существование
     await todo.update(updateTodoDto);
     return todo.reload(); // Перезагружаем, чтобы получить обновленные данные

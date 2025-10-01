@@ -12,10 +12,7 @@ export class AuthService {
     private jwtService: JwtService,
   ) {}
 
-  async validateUser(
-    email: string,
-    pass: string,
-  ): Promise<UserWithoutPassword | null> {
+  async validateUser(email: string, pass: string): Promise<UserWithoutPassword | null> {
     const user = await this.userService.findOneByEmail(email);
     if (user && (await user.comparePassword(pass))) {
       return user.toJSON<UserWithoutPassword>();
@@ -24,10 +21,7 @@ export class AuthService {
   }
 
   async login(loginUserDto: LoginUserDto) {
-    const user = await this.validateUser(
-      loginUserDto.email,
-      loginUserDto.password,
-    );
+    const user = await this.validateUser(loginUserDto.email, loginUserDto.password);
     if (!user) {
       throw new UnauthorizedException('Invalid credentials');
     }
@@ -44,9 +38,7 @@ export class AuthService {
   }
 
   async register(registerUserDto: RegisterUserDto) {
-    const existingUser = await this.userService.findOneByEmail(
-      registerUserDto.email,
-    );
+    const existingUser = await this.userService.findOneByEmail(registerUserDto.email);
     if (existingUser) {
       throw new UnauthorizedException('User already exists');
     }

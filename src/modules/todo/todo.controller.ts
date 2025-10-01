@@ -1,13 +1,4 @@
-import {
-  Controller,
-  Get,
-  Post,
-  Body,
-  Patch,
-  Param,
-  Delete,
-  UseGuards,
-} from '@nestjs/common';
+import { Controller, Get, Post, Body, Patch, Param, Delete, UseGuards } from '@nestjs/common';
 import { CreateTodoDto } from './dto/create-todo.dto';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { TodoService } from './todo.service';
@@ -36,11 +27,7 @@ export class TodoController {
   }
 
   @Patch(':id')
-  update(
-    @Param('id') id: string,
-    @Body() updateTodoDto: UpdateTodoDto,
-    @User('userId') userId: string,
-  ) {
+  update(@Param('id') id: string, @Body() updateTodoDto: UpdateTodoDto, @User('userId') userId: string) {
     return this.todoService.update(id, updateTodoDto, userId);
   }
 

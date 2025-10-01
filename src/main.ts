@@ -3,10 +3,12 @@ import { ValidationPipe, Logger } from '@nestjs/common';
 
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { AppModule } from './app.module';
-import { appConfig } from './config/configuration';
+import { ConfigService } from './config/config.service';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
+
+  const configService = app.get(ConfigService);
 
   const logger = new Logger('Bootstrap');
 
@@ -14,7 +16,7 @@ async function bootstrap() {
 
   // CORS
   app.enableCors({
-    origin: appConfig.nodeEnv === 'production' ? ['https://yourdomain.com'] : true,
+    origin: configService.app.nodeEnv === 'production' ? ['https://yourdomain.com'] : true,
   });
 
   app.useGlobalPipes(
@@ -29,20 +31,19 @@ async function bootstrap() {
   );
 
   // Swagger - только для разработки
-  if (appConfig.nodeEnv === 'development') {
+  if (configService.app.nodeEnv === 'development') {
     const config = new DocumentBuilder().setTitle('API Documentation').setVersion('1.0').addBearerAuth().build();
     const document = SwaggerModule.createDocument(app, config);
     SwaggerModule.setup('api/docs', app, document);
   }
 
-  await app.listen(appConfig.port);
+  await app.listen(configService.app.port);
 
-  logger.log(`🚀 Application running on port ${JSON.stringify(appConfig)}`);
-  logger.log(`🚀 Application running on port ${appConfig.port}`);
-  logger.log(`🌍 Environment: ${appConfig.nodeEnv}`);
+  logger.log(`🚀 Application running on port ${configService.app.port}`);
+  logger.log(`🌍 Environment: ${configService.app.nodeEnv}`);
 
-  if (appConfig.nodeEnv === 'development') {
-    logger.log(`📚 Swagger: http://localhost:${appConfig.port}/api/docs`);
+  if (configService.app.nodeEnv === 'development') {
+    logger.log(`📚 Swagger: http://localhost:${configService.app.port}/api/docs`);
   }
 }
 

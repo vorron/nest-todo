@@ -1,10 +1,4 @@
-import {
-  Model,
-  Column,
-  DataType,
-  CreatedAt,
-  UpdatedAt,
-} from 'sequelize-typescript';
+import { Model, Column, DataType, CreatedAt, UpdatedAt } from 'sequelize-typescript';
 
 export abstract class BaseModel extends Model {
   // Универсальный первичный ключ (можно легко изменить на INTEGER)

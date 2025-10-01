@@ -7,9 +7,7 @@ config({ path: path.resolve(process.cwd(), '.env') });
 
 export const sequelizeConfig: Options = {
   dialect: 'sqlite',
-  storage:
-    process.env.DATABASE_STORAGE ||
-    path.resolve(__dirname, '..', '..', 'database.sqlite'),
+  storage: process.env.DATABASE_STORAGE || path.resolve(__dirname, '..', '..', 'database.sqlite'),
   logging: process.env.NODE_ENV === 'development' ? console.log : false,
   pool: {
     max: 5,

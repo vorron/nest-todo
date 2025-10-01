@@ -5,10 +5,5 @@ export interface JwtUser {
 }
 
 export function isJwtUser(obj: unknown): obj is JwtUser {
-  return (
-    typeof obj === 'object' &&
-    obj !== null &&
-    'userId' in obj &&
-    typeof (obj as JwtUser).userId === 'string'
-  );
+  return typeof obj === 'object' && obj !== null && 'userId' in obj && typeof (obj as JwtUser).userId === 'string';
 }

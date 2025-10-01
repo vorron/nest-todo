@@ -17,11 +17,7 @@ export class UserService {
     return this.userModel.findByPk(id);
   }
 
-  async create(userData: {
-    email: string;
-    password: string;
-    username: string;
-  }): Promise<User> {
+  async create(userData: { email: string; password: string; username: string }): Promise<User> {
     return this.userModel.create(userData);
   }
 }

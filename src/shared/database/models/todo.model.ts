@@ -1,10 +1,4 @@
-import {
-  Table,
-  Column,
-  DataType,
-  ForeignKey,
-  BelongsTo,
-} from 'sequelize-typescript';
+import { Table, Column, DataType, ForeignKey, BelongsTo } from 'sequelize-typescript';
 import { BaseModel } from './base.model';
 import { User } from './user.model';
 import { Priority, TodoCore } from 'src/shared/monorepo/todo';

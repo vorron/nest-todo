@@ -3,13 +3,13 @@ import { validateSync, IsNumber, IsEnum, IsString, IsBoolean } from 'class-valid
 
 export class AppConfig {
   @IsNumber()
-  port: number = parseInt(process.env.PORT ?? '3000', 10);
+  port: number;
 
   @IsEnum(['development', 'production'])
-  nodeEnv: 'development' | 'production' = process.env.NODE_ENV === 'production' ? 'production' : 'development';
+  nodeEnv: 'development' | 'production';
 
   @IsString()
-  jwtSecret: string = process.env.JWT_SECRET || 'default-secret';
+  jwtSecret: string;
 }
 
 export class DatabaseConfig {
@@ -17,31 +17,41 @@ export class DatabaseConfig {
   dialect: 'sqlite' | 'postgres' | 'mysql' = 'sqlite';
 
   @IsString()
-  storage: string = process.env.DATABASE_STORAGE || './database.sqlite';
+  storage: string;
 
   @IsBoolean()
-  synchronize: boolean = process.env.NODE_ENV !== 'production';
+  synchronize: boolean;
 
   @IsBoolean()
-  autoLoadModels: boolean = true;
-
+  autoLoadModels: boolean;
   @IsBoolean()
-  logging: boolean = process.env.NODE_ENV === 'development';
+  logging: boolean;
 }
 
-// Валидация
-function validateConfig<T extends object>(config: T, classType: new () => T): T {
-  const instance = plainToInstance(classType, config);
-  const errors = validateSync(instance);
+// Функция валидации
+export function validate(config: Record<string, unknown>) {
+  const appConfig = plainToInstance(AppConfig, {
+    port: parseInt((config.PORT as string) ?? '3000', 10),
+    nodeEnv: config.NODE_ENV === 'production' ? 'production' : 'development',
+    jwtSecret: config.JWT_SECRET || 'default-secret',
+  });
+
+  const databaseConfig = plainToInstance(DatabaseConfig, {
+    dialect: 'sqlite',
+    storage: config.DATABASE_STORAGE || './database.sqlite',
+    synchronize: config.NODE_ENV !== 'production',
+    autoLoadModels: true,
+    logging: config.NODE_ENV === 'development',
+  });
+
+  const errors = [...validateSync(appConfig), ...validateSync(databaseConfig)];
 
   if (errors.length > 0) {
-    const errorMessages = errors.map((error) => Object.values(error.constraints || {}).join(', ')).join('; ');
-
-    throw new Error(`Config validation failed: ${errorMessages}`);
+    throw new Error(`Config validation failed: ${errors.toString()}`);
   }
 
-  return instance;
+  return {
+    app: appConfig,
+    database: databaseConfig,
+  };
 }
-
-export const appConfig = validateConfig(new AppConfig(), AppConfig);
-export const databaseConfig = validateConfig(new DatabaseConfig(), DatabaseConfig);

@@ -3,15 +3,15 @@ import { PassportStrategy } from '@nestjs/passport';
 import { Injectable } from '@nestjs/common';
 
 import { JwtPayload } from 'src/shared/types';
-import { appConfig } from 'src/config/configuration';
+import { ConfigService } from 'src/config/config.service';
 
 @Injectable()
 export class JwtStrategy extends PassportStrategy(Strategy) {
-  constructor() {
+  constructor(private config: ConfigService) {
     super({
       jwtFromRequest: ExtractJwt.fromAuthHeaderAsBearerToken(),
       ignoreExpiration: false,
-      secretOrKey: appConfig.jwtSecret ?? 'fallbackSecretKey',
+      secretOrKey: config.app.jwtSecret ?? 'fallbackSecretKey',
     });
   }
 
